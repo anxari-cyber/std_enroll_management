@@ -14,7 +14,7 @@ export async function GET() {
     return NextResponse.json({ students, total, activeEnrollments });
   } catch (error) {
     console.error('Student list unavailable', error);
-    return NextResponse.json({ error: 'Student records are unavailable. Check DATABASE_URL and apply the database schema.' }, { status: 503 });
+    return NextResponse.json({ error: 'Student records are unavailable. Apply the database schema described in the README.' }, { status: 503 });
   }
 }
 

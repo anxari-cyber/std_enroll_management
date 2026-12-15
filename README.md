@@ -4,7 +4,7 @@ A small, responsive admissions module for training institute staff, built with N
 
 ## Setup
 
-1. Copy `.env.example` to `.env`. The default `DATABASE_URL="file:./dev.db"` stores data in `prisma/dev.db`.
+1. No configuration is needed: data is stored in a local SQLite file, `prisma/dev.db`, created by step 3.
 2. Install packages and generate Prisma Client: `npm install` then `npm run db:generate`.
 3. Apply the additive schema once: `npx prisma db execute --file prisma/migrations/20260601000000_student_enrollment_foundation/migration.sql --schema prisma/schema.prisma`. This creates the database file, tables, and a single-row registration counter only if missing, and moves the counter past existing `STU-` numbers. It never resets or drops data.
 4. Seed examples only if the students table is empty: `npm run db:seed`.

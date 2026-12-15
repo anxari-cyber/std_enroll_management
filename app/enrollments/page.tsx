@@ -10,26 +10,22 @@ export default async function EnrollmentsPage({ searchParams }: { searchParams: 
   const status = ['ACTIVE', 'COMPLETED', 'DROPPED'].includes(searchParams.status || '') ? searchParams.status! : '';
   let items: Array<{ id: string; courseName: string; batchId: string; batchName: string; enrollmentDate: Date; status: string; dropReason: string | null; student: { id: string; name: string; registrationNo: string } }> = [];
   let courses: string[] = []; let batches: string[] = []; let error = '';
-  if (!process.env.DATABASE_URL) {
-    error = 'Enrollment records are unavailable. Set DATABASE_URL in .env (see .env.example), then apply the database schema described in the README.';
-  } else {
-    try {
-      const [{ db }, { ensureSeeded }] = await Promise.all([import('@/lib/db'), import('@/lib/seed')]);
-      await ensureSeeded();
-      const [results, courseRows, batchRows] = await Promise.all([
-        db.enrollment.findMany({ where: {
-          ...(course ? { courseName: course } : {}),
-          ...(batch ? { batchId: batch } : {}),
-          ...(status ? { status } : {}),
-        }, include: { student: { select: { id: true, name: true, registrationNo: true } } }, orderBy: { enrollmentDate: 'desc' } }),
-        db.enrollment.findMany({ distinct: ['courseName'], select: { courseName: true }, orderBy: { courseName: 'asc' } }),
-        db.enrollment.findMany({ distinct: ['batchId'], select: { batchId: true }, orderBy: { batchId: 'asc' } }),
-      ]);
-      items = results; courses = courseRows.map(row => row.courseName); batches = batchRows.map(row => row.batchId);
-    } catch (cause) {
-      console.error('Could not load enrollment list', cause);
-      error = 'Enrollment records are unavailable. Set DATABASE_URL in .env (see .env.example), then apply the database schema described in the README.';
-    }
+  try {
+    const [{ db }, { ensureSeeded }] = await Promise.all([import('@/lib/db'), import('@/lib/seed')]);
+    await ensureSeeded();
+    const [results, courseRows, batchRows] = await Promise.all([
+      db.enrollment.findMany({ where: {
+        ...(course ? { courseName: course } : {}),
+        ...(batch ? { batchId: batch } : {}),
+        ...(status ? { status } : {}),
+      }, include: { student: { select: { id: true, name: true, registrationNo: true } } }, orderBy: { enrollmentDate: 'desc' } }),
+      db.enrollment.findMany({ distinct: ['courseName'], select: { courseName: true }, orderBy: { courseName: 'asc' } }),
+      db.enrollment.findMany({ distinct: ['batchId'], select: { batchId: true }, orderBy: { batchId: 'asc' } }),
+    ]);
+    items = results; courses = courseRows.map(row => row.courseName); batches = batchRows.map(row => row.batchId);
+  } catch (cause) {
+    console.error('Could not load enrollment list', cause);
+    error = 'Enrollment records are unavailable. Apply the database schema described in the README.';
   }
   return <Shell>
     <div><p className="text-xs font-bold tracking-[.16em] text-[#059B8A]">STUDENT SERVICES</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Enrollments</h1><p className="mt-2 text-slate-500">Review every course and batch assignment.</p></div>

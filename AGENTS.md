@@ -2,7 +2,7 @@
 
 ## Stack
 - Next.js 14 App Router with React 18 and TypeScript.
-- SQLite (local file `prisma/dev.db`, `DATABASE_URL="file:./dev.db"`) via Prisma; Tailwind CSS and lucide-react.
+- SQLite via Prisma, fixed to the local file `prisma/dev.db` (`url = "file:./dev.db"` in `prisma/schema.prisma`; no `DATABASE_URL` or `.env` needed); Tailwind CSS and lucide-react.
 - Zod validates API input.
 
 ## Conventions

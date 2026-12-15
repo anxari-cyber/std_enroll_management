@@ -7,7 +7,6 @@ import { EnrollStudent } from '@/components/enroll-student';
 
 export const runtime = 'nodejs';
 export default async function StudentProfile({ params }: { params: { id: string } }) {
-  if (!process.env.DATABASE_URL) return <Shell><div role="alert" className="panel border-amber-200 bg-amber-50 text-sm text-amber-900">Student records are unavailable. Set DATABASE_URL in .env (see .env.example), then apply the database schema described in the README.</div></Shell>;
   let student;
   try {
     const [{ db }, { ensureSeeded }] = await Promise.all([import('@/lib/db'), import('@/lib/seed')]);
@@ -18,7 +17,7 @@ export default async function StudentProfile({ params }: { params: { id: string 
     });
   } catch (cause) {
     console.error('Could not load student profile', cause);
-    return <Shell><div role="alert" className="panel border-amber-200 bg-amber-50 text-sm text-amber-900">Student records are unavailable. Check DATABASE_URL and confirm the database schema has been applied.</div></Shell>;
+    return <Shell><div role="alert" className="panel border-amber-200 bg-amber-50 text-sm text-amber-900">Student records are unavailable. Apply the database schema described in the README.</div></Shell>;
   }
   if (!student) notFound();
 

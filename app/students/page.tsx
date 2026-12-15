@@ -9,8 +9,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Sea
   const selectedStatus = ['ACTIVE', 'INACTIVE', 'ALUMNI'].includes(searchParams.status || '') ? searchParams.status! : '';
   let students: Array<{ id: string; name: string; registrationNo: string; admissionDate: Date; phone: string; email: string; status: string; _count: { enrollments: number } }> = [];
   let total = 0; let activeEnrollments = 0; let error = '';
-  if (!process.env.DATABASE_URL) error = 'Student records are unavailable. Set DATABASE_URL in .env (see .env.example), then apply the database schema described in the README.';
-  else try {
+  try {
     const [{ db }, { ensureSeeded }] = await Promise.all([import('@/lib/db'), import('@/lib/seed')]);
     await ensureSeeded();
     const where = {
@@ -28,7 +27,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Sea
     ]);
   } catch (cause) {
     console.error('Could not load student dashboard', cause);
-    error = 'Student records are unavailable. Set DATABASE_URL, then apply the database schema described in the README.';
+    error = 'Student records are unavailable. Apply the database schema described in the README.';
   }
   return <Shell>
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold tracking-[.16em] text-[#059B8A]">STUDENT SERVICES</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Students</h1><p className="mt-2 text-slate-500">Keep every student’s learning journey moving forward.</p></div><Link href="/students/new" className="primary-btn"><Plus size={18}/> New admission</Link></div>

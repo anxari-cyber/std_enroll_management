@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const phone = z.string().trim().min(7, 'Enter a valid phone number.').max(24).regex(/^\+?[0-9().\-\s]+$/, 'Enter a valid phone number.');
 const email = z.string().trim().email('Enter a valid email address.').max(254);
-const date = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/, 'Enter a valid date.').refine((value) => {
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a valid date.').refine((value) => {
   const parsed = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }, 'Enter a valid date.');

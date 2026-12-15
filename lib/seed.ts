@@ -21,6 +21,7 @@ type Tx = Prisma.TransactionClient;
 export async function ensureSeeded() {
   if (await db.student.count() !== 0) return;
   await db.$transaction(async (tx) => {
+    await ensureCounter(tx);
     await tx.registrationCounter.update({ where: { id: 1 }, data: { value: { increment: 0 } } });
     if (await tx.student.count() !== 0) return;
     for (const [name, fatherName, gender, phone, email, address, courseName, batchId, batchName] of samples) {
@@ -34,8 +35,17 @@ export async function ensureSeeded() {
   });
 }
 
+// Creates the counter row if setup skipped it (for example `prisma db push`), starting past existing
+// STU- numbers so none are reused. Does nothing when the row exists, so the counter never moves back.
+async function ensureCounter(tx: Tx) {
+  await tx.$executeRaw`INSERT OR IGNORE INTO registration_counter (id, value)
+    SELECT 1, COALESCE(MAX(CAST(SUBSTR(registration_no, 5) AS INTEGER)), 0) FROM students
+    WHERE registration_no GLOB 'STU-[0-9]*' AND SUBSTR(registration_no, 5) NOT GLOB '*[^0-9]*'`;
+}
+
 // Atomic increment of the single-row counter; call inside the transaction that creates the student.
 export async function nextRegistration(tx: Tx) {
+  await ensureCounter(tx);
   const { value } = await tx.registrationCounter.update({ where: { id: 1 }, data: { value: { increment: 1 } } });
   return `STU-${String(value).padStart(4, '0')}`;
 }

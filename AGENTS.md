@@ -16,7 +16,7 @@
 ## Run
 - Install: `npm install`
 - Apply additive schema: `npx prisma db execute --file prisma/migrations/20260601000000_student_enrollment_foundation/migration.sql --schema prisma/schema.prisma`
-- Development: `npm run dev`
+- Development: `npm run dev` (its `predev` step regenerates Prisma Client and applies the additive schema; `npm start` applies the schema too)
 - Generate Prisma Client: `npm run db:generate`
 - Seed missing sample data: `npm run db:seed`
 - Production build: `npm run build`
@@ -25,6 +25,7 @@
 - No authentication, per project scope.
 - SQL setup uses additive `CREATE ... IF NOT EXISTS` statements; never reset or drop the database.
 - Seed only when there are no student records, preserving existing records.
+- `nextRegistration` creates the counter row if it is missing (e.g. after `prisma db push`), starting past the highest existing STU- number.
 - Optional enrollment is inserted atomically with admission; the database enforces unique student/batch pairs.
 
 - Enrollment lifecycle updates are handled by `app/api/enrollments/[id]/route.ts`; only ACTIVE records may transition to COMPLETED or DROPPED, and drops require a trimmed non-empty reason.

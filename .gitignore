@@ -1,0 +1,8 @@
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Local environment and SQLite database files
+.env
+prisma/*.db
+prisma/*.db-journal

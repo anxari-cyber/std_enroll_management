@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -16,7 +16,7 @@ model Student {
   phone          String
   email          String
   address        String
-  admissionDate  DateTime     @default(now()) @map("admission_date") @db.Timestamptz(3)
+  admissionDate  DateTime     @default(now()) @map("admission_date")
   status         String       @default("ACTIVE")
   enrollments    Enrollment[]
 
@@ -29,7 +29,7 @@ model Enrollment {
   batchId        String   @map("batch_id")
   courseName     String   @map("course_name")
   batchName      String   @map("batch_name")
-  enrollmentDate DateTime @default(now()) @map("enrollment_date") @db.Timestamptz(3)
+  enrollmentDate DateTime @default(now()) @map("enrollment_date")
   status         String   @default("ACTIVE")
   dropReason     String?  @map("drop_reason")
   student        Student  @relation(fields: [studentId], references: [id], onDelete: Restrict)
@@ -37,4 +37,12 @@ model Enrollment {
   @@unique([studentId, batchId])
   @@index([studentId])
   @@map("enrollments")
+}
+
+// Single-row counter for STU- registration numbers; only ever incremented, so numbers are never reused.
+model RegistrationCounter {
+  id    Int @id
+  value Int
+
+  @@map("registration_counter")
 }

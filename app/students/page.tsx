@@ -9,17 +9,17 @@ export default async function StudentsPage({ searchParams }: { searchParams: Sea
   const selectedStatus = ['ACTIVE', 'INACTIVE', 'ALUMNI'].includes(searchParams.status || '') ? searchParams.status! : '';
   let students: Array<{ id: string; name: string; registrationNo: string; admissionDate: Date; phone: string; email: string; status: string; _count: { enrollments: number } }> = [];
   let total = 0; let activeEnrollments = 0; let error = '';
-  if (!process.env.DATABASE_URL) error = 'Student records are unavailable. Add DATABASE_URL in the workspace Secrets panel, then apply the database schema described in the README.';
+  if (!process.env.DATABASE_URL) error = 'Student records are unavailable. Set DATABASE_URL in .env (see .env.example), then apply the database schema described in the README.';
   else try {
     const [{ db }, { ensureSeeded }] = await Promise.all([import('@/lib/db'), import('@/lib/seed')]);
     await ensureSeeded();
     const where = {
       ...(selectedStatus ? { status: selectedStatus } : {}),
       ...(query ? { OR: [
-        { name: { contains: query, mode: 'insensitive' as const } },
-        { registrationNo: { contains: query, mode: 'insensitive' as const } },
-        { phone: { contains: query, mode: 'insensitive' as const } },
-        { email: { contains: query, mode: 'insensitive' as const } },
+        { name: { contains: query } },
+        { registrationNo: { contains: query } },
+        { phone: { contains: query } },
+        { email: { contains: query } },
       ] } : {}),
     };
     [students, total, activeEnrollments] = await Promise.all([

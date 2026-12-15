@@ -11,7 +11,7 @@ export default async function EnrollmentsPage({ searchParams }: { searchParams: 
   let items: Array<{ id: string; courseName: string; batchId: string; batchName: string; enrollmentDate: Date; status: string; dropReason: string | null; student: { id: string; name: string; registrationNo: string } }> = [];
   let courses: string[] = []; let batches: string[] = []; let error = '';
   if (!process.env.DATABASE_URL) {
-    error = 'Enrollment records are unavailable. Add DATABASE_URL in the workspace Secrets panel, then apply the database schema described in the README.';
+    error = 'Enrollment records are unavailable. Set DATABASE_URL in .env (see .env.example), then apply the database schema described in the README.';
   } else {
     try {
       const [{ db }, { ensureSeeded }] = await Promise.all([import('@/lib/db'), import('@/lib/seed')]);
@@ -28,7 +28,7 @@ export default async function EnrollmentsPage({ searchParams }: { searchParams: 
       items = results; courses = courseRows.map(row => row.courseName); batches = batchRows.map(row => row.batchId);
     } catch (cause) {
       console.error('Could not load enrollment list', cause);
-      error = 'Enrollment records are unavailable. Add DATABASE_URL in the workspace Secrets panel, then apply the database schema described in the README.';
+      error = 'Enrollment records are unavailable. Set DATABASE_URL in .env (see .env.example), then apply the database schema described in the README.';
     }
   }
   return <Shell>

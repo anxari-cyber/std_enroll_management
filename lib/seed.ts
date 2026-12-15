@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { db } from './db';
 
 const samples = [
@@ -13,10 +14,14 @@ const samples = [
   ['Zara Ahmed','Omar Ahmed','Female','+1 555 0110','zara@example.test','6 Meadow Close','UX Design','UX-24-B','Research to Prototype'],
 ] as const;
 
-// Transaction-scoped advisory lock prevents concurrent app requests from seeding twice.
+type Tx = Prisma.TransactionClient;
+
+// Fast path skips the write lock once data exists. Otherwise the counter write below takes SQLite's
+// write lock before the count is re-checked, so concurrent requests cannot seed twice.
 export async function ensureSeeded() {
+  if (await db.student.count() !== 0) return;
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(7119052401)`;
+    await tx.registrationCounter.update({ where: { id: 1 }, data: { value: { increment: 0 } } });
     if (await tx.student.count() !== 0) return;
     for (const [name, fatherName, gender, phone, email, address, courseName, batchId, batchName] of samples) {
       const registrationNo = await nextRegistration(tx);
@@ -29,7 +34,8 @@ export async function ensureSeeded() {
   });
 }
 
-export async function nextRegistration(client: Pick<typeof db, '$queryRaw'>) {
-  const rows = await client.$queryRaw<Array<{ value: bigint }>>`SELECT nextval('student_registration_seq') AS value`;
-  return `STU-${String(rows[0].value).padStart(4, '0')}`;
+// Atomic increment of the single-row counter; call inside the transaction that creates the student.
+export async function nextRegistration(tx: Tx) {
+  const { value } = await tx.registrationCounter.update({ where: { id: 1 }, data: { value: { increment: 1 } } });
+  return `STU-${String(value).padStart(4, '0')}`;
 }

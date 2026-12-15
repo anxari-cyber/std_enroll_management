@@ -2,7 +2,7 @@
 
 ## Stack
 - Next.js 14 App Router with React 18 and TypeScript.
-- PostgreSQL via Prisma; Tailwind CSS and lucide-react.
+- SQLite (local file `prisma/dev.db`, `DATABASE_URL="file:./dev.db"`) via Prisma; Tailwind CSS and lucide-react.
 - Zod validates API input.
 
 ## Conventions
@@ -10,7 +10,8 @@
 - `lib/` contains Prisma access and validation.
 - Keep database writes on the server and return plain, useful validation errors.
 - Use teal `#059B8A` for the interface; shared utility classes live in `app/globals.css`; keep forms responsive and labeled.
-- Registration IDs come from the PostgreSQL `student_registration_seq`; never recycle them.
+- Registration IDs come from the single-row `registration_counter` table (`nextRegistration` in `lib/seed.ts`), incremented inside the admission transaction; never recycle them or move the counter backwards.
+- SQLite has no `mode: 'insensitive'`; Prisma `contains` already matches ASCII case-insensitively.
 
 ## Run
 - Install: `npm install`

@@ -1,0 +1,1 @@
+export default function Loading() { return <main className="mx-auto max-w-6xl px-4 py-12"><p role="status" className="rounded-xl bg-white p-8 text-center text-slate-500">Loading student records…</p></main>; }

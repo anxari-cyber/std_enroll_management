@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id             String       @id @default(cuid())
+  registrationNo String       @unique @map("registration_no")
+  name           String
+  fatherName     String       @map("father_name")
+  gender         String
+  phone          String
+  email          String
+  address        String
+  admissionDate  DateTime     @default(now()) @map("admission_date") @db.Timestamptz(3)
+  status         String       @default("ACTIVE")
+  enrollments    Enrollment[]
+
+  @@map("students")
+}
+
+model Enrollment {
+  id             String   @id @default(cuid())
+  studentId      String   @map("student_id")
+  batchId        String   @map("batch_id")
+  courseName     String   @map("course_name")
+  batchName      String   @map("batch_name")
+  enrollmentDate DateTime @default(now()) @map("enrollment_date") @db.Timestamptz(3)
+  status         String   @default("ACTIVE")
+  dropReason     String?  @map("drop_reason")
+  student        Student  @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, batchId])
+  @@index([studentId])
+  @@map("enrollments")
+}
